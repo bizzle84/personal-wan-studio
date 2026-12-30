@@ -1,0 +1,67 @@
+Personal Wan Studio
+W
+PERSONAL WAN STUDIOPrivate video workspace
+⚙
+YOUR CREATIVE WORKSPACE
+Make something
+cinematic.
+Compose prompts, prepare image references and keep your creations on your device.
+Generator not connected
+CreateMy library
+01 / GENERATION
+New creation
+WAN 2.2 READY*
+Generation mode
+Text to videoImage to video
+Starting image＋Choose an imageJPG or PNG · stays in this browser
+Your prompt
+Be descriptive for better resultsClear
+Aspect ratio9:16 · Portrait16:9 · Landscape1:1 · Square
+Duration5 seconds10 seconds3 seconds
+Quality preferenceBalanced (recommended)Faster previewHighest availableThe connected generator decides which resolutions and durations it supports.
+Connect a generator to create ↗
+DIRECT WAN 2.2 ROUTE
+Combined text + image demo
+TI2V · 5B
+This community Space supports text-to-video and image-to-video in one interface. Open it, then paste your prompt and upload your image there. This is an external generator, not yet an in-app API connection.
+Copy my prompt ↗
+Open combined Wan 2.2 demo ↗
+Space: Hamzakhan1/wan2.2-text-image-to-video. Free ZeroGPU availability depends on its current queue and quota.
+STAGE 3 / DIRECT ENGINE
+Direct Wan 2.2 image engine
+GRADIO API
+Experimental direct image-to-video uses the Hugging Face Gradio JavaScript client. It has not yet been end-to-end tested on your iPhone. Text-to-video opens a separate community Space.
+Direct generation mode
+Image to videoText to video · external
+Sampling steps10 · faster test20 · balanced30 · slower
+Generate image video directly ↗
+Waiting…—
+Connecting to the shared GPU…
+Save video to this device
+Image engine: zerogpu-aoti/wan2-2-fp8da-aoti-faster (Wan 2.2 14B Fast). Public GPU queues, anonymous quotas and replica routing can cause failures. Text-only mode opens a separate community demo.
+FREE GPU ROUTES
+Launch a Wan generator
+COMMUNITY SPACES
+These open independent Hugging Face demos. Free GPU time is shared and limited; queues and availability can change. Your prompt and image are not automatically transferred from this app.
+Open Wan 2.2 image-to-video ↗
+Open Wan 2.2 Fast image-to-video ↗
+Find text-to-video Spaces ↗
+For now, use the selected prompt in the external demo. Text-to-video options can pause or require provider credits; we will only mark an integration as connected after it is tested.
+*Wan 2.2 is not running on your iPhone. Connect a compatible remote GPU service in Settings. This app never displays fake progress or claims a video was generated when it wasn't.
+02 / YOUR FILES
+My library
+0 ITEMS
+▧
+Your library is waiting
+Videos and images you save here will appear on this device.
+CONNECTION
+Generator settings
+✕
+Connect a compatible API endpoint that accepts the Personal Wan Studio request format. A remote Wan 2.2 GPU is required.
+Generator API URL
+API key (optional)
+Save connectionTest connection
+Expected API contract
+POST /api/generate
+JSON: mode, prompt, aspect_ratio, duration, quality and optional image_data_url. Return { "job_id": "..." }. The app polls GET /api/jobs/{job_id}, expecting { "status": "queued|running|completed|failed", "progress": 0-100, "video_url": "..." }.
+A thin adapter/server is needed for a provider or ComfyUI workflow. Never paste secret keys into a public shared page.
