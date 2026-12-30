@@ -135,7 +135,7 @@ $("#copyT2VPrompt").onclick=async()=>{const p=$("#prompt").value.trim();if(!p)re
 $("#openT2VSpace").onclick=()=>{const p=$("#prompt").value.trim();if(!p){toast("Write a prompt first.");return}window.open("https://huggingface.co/spaces/mastaP/wan22-remix-sfw-t2v","_blank","noopener")};
 $("#importVideo").onchange=async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
- const looksLikeVideo=file.type.startsWith("video/")||/\\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name||"");
+ const looksLikeVideo=file.type.startsWith("video/")||/\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name||"");
  if(!looksLikeVideo){toast("Choose an MP4, MOV or other video file.");e.target.value="";return}
  try{
   const id=Date.now();
