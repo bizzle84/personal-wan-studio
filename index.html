@@ -1,67 +1,57 @@
-Personal Wan Studio
-W
-PERSONAL WAN STUDIOPrivate video workspace
-⚙
-YOUR CREATIVE WORKSPACE
-Make something
-cinematic.
-Compose prompts, prepare image references and keep your creations on your device.
-Generator not connected
-CreateMy library
-01 / GENERATION
-New creation
-WAN 2.2 READY*
-Generation mode
-Text to videoImage to video
-Starting image＋Choose an imageJPG or PNG · stays in this browser
-Your prompt
-Be descriptive for better resultsClear
-Aspect ratio9:16 · Portrait16:9 · Landscape1:1 · Square
-Duration5 seconds10 seconds3 seconds
-Quality preferenceBalanced (recommended)Faster previewHighest availableThe connected generator decides which resolutions and durations it supports.
-Connect a generator to create ↗
-DIRECT WAN 2.2 ROUTE
-Combined text + image demo
-TI2V · 5B
-This community Space supports text-to-video and image-to-video in one interface. Open it, then paste your prompt and upload your image there. This is an external generator, not yet an in-app API connection.
-Copy my prompt ↗
-Open combined Wan 2.2 demo ↗
-Space: Hamzakhan1/wan2.2-text-image-to-video. Free ZeroGPU availability depends on its current queue and quota.
-STAGE 3 / DIRECT ENGINE
-Direct Wan 2.2 image engine
-GRADIO API
-Experimental direct image-to-video uses the Hugging Face Gradio JavaScript client. It has not yet been end-to-end tested on your iPhone. Text-to-video opens a separate community Space.
-Direct generation mode
-Image to videoText to video · external
-Sampling steps10 · faster test20 · balanced30 · slower
-Generate image video directly ↗
-Waiting…—
-Connecting to the shared GPU…
-Save video to this device
-Image engine: zerogpu-aoti/wan2-2-fp8da-aoti-faster (Wan 2.2 14B Fast). Public GPU queues, anonymous quotas and replica routing can cause failures. Text-only mode opens a separate community demo.
-FREE GPU ROUTES
-Launch a Wan generator
-COMMUNITY SPACES
-These open independent Hugging Face demos. Free GPU time is shared and limited; queues and availability can change. Your prompt and image are not automatically transferred from this app.
-Open Wan 2.2 image-to-video ↗
-Open Wan 2.2 Fast image-to-video ↗
-Find text-to-video Spaces ↗
-For now, use the selected prompt in the external demo. Text-to-video options can pause or require provider credits; we will only mark an integration as connected after it is tested.
-*Wan 2.2 is not running on your iPhone. Connect a compatible remote GPU service in Settings. This app never displays fake progress or claims a video was generated when it wasn't.
-02 / YOUR FILES
-My library
-0 ITEMS
-▧
-Your library is waiting
-Videos and images you save here will appear on this device.
-CONNECTION
-Generator settings
-✕
-Connect a compatible API endpoint that accepts the Personal Wan Studio request format. A remote Wan 2.2 GPU is required.
-Generator API URL
-API key (optional)
-Save connectionTest connection
-Expected API contract
-POST /api/generate
-JSON: mode, prompt, aspect_ratio, duration, quality and optional image_data_url. Return { "job_id": "..." }. The app polls GET /api/jobs/{job_id}, expecting { "status": "queued|running|completed|failed", "progress": 0-100, "video_url": "..." }.
-A thin adapter/server is needed for a provider or ComfyUI workflow. Never paste secret keys into a public shared page.
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wan Studio"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.svg">
+<title>Personal Wan Studio</title><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header><div class="brand"><div class="mark">W</div><div><b>PERSONAL WAN STUDIO</b><small>Private video workspace</small></div></div><button id="settingsBtn" class="iconbtn" aria-label="Settings">⚙</button></header>
+<main>
+<section class="hero"><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Make something<br><span>cinematic.</span></h1><p>Compose prompts, prepare image references and keep your creations on your device.</p><div class="status"><i></i><span id="connectionStatus">Generator not connected</span></div></section>
+<nav class="tabs"><button class="tab active" data-tab="create">Create</button><button class="tab" data-tab="library">My library</button></nav>
+<section id="createPanel" class="panel">
+<div class="sectionhead"><div><small>01 / GENERATION</small><h2>New creation</h2></div><span class="chip">WAN 2.2 READY*</span></div>
+<div class="field"><label>Generation mode</label><div class="segmented"><button class="mode active" data-mode="text">Text to video</button><button class="mode" data-mode="image">Image to video</button></div></div>
+<div id="uploadWrap" class="field hidden"><label>Starting image</label><label class="upload" for="imageInput"><span class="uploadicon">＋</span><b>Choose an image</b><small>JPG or PNG · stays in this browser</small><img id="imagePreview" alt="Selected image preview" class="hidden"></label><input id="imageInput" type="file" accept="image/*" hidden></div>
+<div class="field"><label for="prompt">Your prompt</label><textarea id="prompt" rows="5" placeholder="Describe the scene, camera movement, lighting and atmosphere..."></textarea><div class="fieldfoot"><span>Be descriptive for better results</span><button id="clearPrompt" class="textbtn">Clear</button></div></div>
+<div class="grid2"><div class="field"><label for="ratio">Aspect ratio</label><select id="ratio"><option value="9:16">9:16 · Portrait</option><option value="16:9">16:9 · Landscape</option><option value="1:1">1:1 · Square</option></select></div><div class="field"><label for="duration">Duration</label><select id="duration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="3">3 seconds</option></select></div></div>
+<div class="field"><label for="quality">Quality preference</label><select id="quality"><option value="balanced">Balanced (recommended)</option><option value="fast">Faster preview</option><option value="high">Highest available</option></select><small class="hint">The connected generator decides which resolutions and durations it supports.</small></div>
+<button id="generateBtn" class="primary">Connect a generator to create <span>↗</span></button>
+<div class="launchpad combined">
+  <div class="launchhead"><div><small>DIRECT WAN 2.2 ROUTE</small><h3>Combined text + image demo</h3></div><span class="chip">TI2V · 5B</span></div>
+  <p class="hint">This community Space supports text-to-video and image-to-video in one interface. Open it, then paste your prompt and upload your image there. This is an external generator, not yet an in-app API connection.</p>
+  <button id="copyPrompt" class="secondary launchbtn">Copy my prompt ↗</button>
+  <button id="openCombinedWan" class="primary launchbtn">Open combined Wan 2.2 demo ↗</button>
+  <p class="hint">Space: Hamzakhan1/wan2.2-text-image-to-video. Free ZeroGPU availability depends on its current queue and quota.</p>
+</div>
+<div class="launchpad direct-engine">
+  <div class="launchhead"><div><small>STAGE 3 / DIRECT ENGINE</small><h3>Direct Wan 2.2 image engine</h3></div><span class="chip">GRADIO API</span></div>
+  <p class="hint">Experimental direct image-to-video uses the Hugging Face Gradio JavaScript client. It has not yet been end-to-end tested on your iPhone. Text-to-video opens a separate community Space.</p>
+  <div class="field"><label>Direct generation mode</label><div class="segmented"><button class="mode active" type="button" disabled>Image to video</button><button class="mode" type="button" id="textModeExternal">Text to video · external</button></div></div>
+  <div class="field"><label for="wanSteps">Sampling steps</label><select id="wanSteps"><option value="10">10 · faster test</option><option value="20" selected>20 · balanced</option><option value="30">30 · slower</option></select></div>
+  <button id="directGenerate" class="primary launchbtn">Generate image video directly ↗</button>
+  <div id="directProgress" class="progressbox hidden"><div class="progressline"><span id="directState">Waiting…</span><span id="directPercent">—</span></div><div class="progressbar"><i id="directBar"></i></div><p id="directDetail" class="hint">Connecting to the shared GPU…</p></div>
+  <video id="directVideo" class="directvideo hidden" controls playsinline></video>
+  <button id="saveDirectVideo" class="secondary launchbtn hidden">Save video to this device</button>
+  <p class="hint">Image engine: zerogpu-aoti/wan2-2-fp8da-aoti-faster (Wan 2.2 14B Fast). Public GPU queues, anonymous quotas and replica routing can cause failures. Text-only mode opens a separate community demo.</p>
+</div>
+<div class="launchpad">
+  <div class="launchhead"><div><small>FREE GPU ROUTES</small><h3>Launch a Wan generator</h3></div><span class="chip">COMMUNITY SPACES</span></div>
+  <p class="hint">These open independent Hugging Face demos. Free GPU time is shared and limited; queues and availability can change. Your prompt and image are not automatically transferred from this app.</p>
+  <button id="launchI2V" class="secondary launchbtn">Open Wan 2.2 image-to-video ↗</button>
+  <button id="launchFastI2V" class="secondary launchbtn">Open Wan 2.2 Fast image-to-video ↗</button>
+  <button id="launchSpaceDirectory" class="textbtn launchdirectory">Find text-to-video Spaces ↗</button>
+  <p class="hint">For now, use the selected prompt in the external demo. Text-to-video options can pause or require provider credits; we will only mark an integration as connected after it is tested.</p>
+</div>
+<p class="disclaimer">*Wan 2.2 is not running on your iPhone. Connect a compatible remote GPU service in Settings. This app never displays fake progress or claims a video was generated when it wasn't.</p>
+</section>
+<section id="libraryPanel" class="panel hidden"><div class="sectionhead"><div><small>02 / YOUR FILES</small><h2>My library</h2></div><span class="chip" id="libraryCount">0 ITEMS</span></div><div id="libraryList" class="empty"><div class="emptyicon">▧</div><b>Your library is waiting</b><p>Videos and images you save here will appear on this device.</p></div></section>
+</main>
+<div id="settingsModal" class="modal hidden"><div class="sheet"><div class="sheethead"><div><small>CONNECTION</small><h2>Generator settings</h2></div><button id="closeSettings" class="iconbtn">✕</button></div><p class="muted">Connect a compatible API endpoint that accepts the Personal Wan Studio request format. A remote Wan 2.2 GPU is required.</p><label class="label" for="endpoint">Generator API URL</label><input id="endpoint" type="url" placeholder="https://your-server.example.com">
+<label class="label" for="apiKey">API key (optional)</label><input id="apiKey" type="password" placeholder="Stored only on this device">
+<div class="actions"><button id="saveSettings" class="primary">Save connection</button><button id="testConnection" class="secondary">Test connection</button></div><p id="settingsMessage" class="hint"></p><hr><h3>Expected API contract</h3><code>POST /api/generate</code><p class="muted small">JSON: mode, prompt, aspect_ratio, duration, quality and optional image_data_url. Return { "job_id": "..." }. The app polls GET /api/jobs/{job_id}, expecting { "status": "queued|running|completed|failed", "progress": 0-100, "video_url": "..." }.</p><p class="muted small">A thin adapter/server is needed for a provider or ComfyUI workflow. Never paste secret keys into a public shared page.</p></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="./app.js"></script>
+</body></html>
