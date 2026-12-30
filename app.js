@@ -135,10 +135,12 @@ $("#copyT2VPrompt").onclick=async()=>{const p=$("#prompt").value.trim();if(!p)re
 $("#openT2VSpace").onclick=()=>{const p=$("#prompt").value.trim();if(!p){toast("Write a prompt first.");return}window.open("https://huggingface.co/spaces/mastaP/wan22-remix-sfw-t2v","_blank","noopener")};
 $("#importVideo").onchange=async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
- if(!file.type.startsWith("video/")){toast("Choose a video file.");e.target.value="";return}
+ const looksLikeVideo=file.type.startsWith("video/")||/\\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name||"");
+ if(!looksLikeVideo){toast("Choose an MP4, MOV or other video file.");e.target.value="";return}
  try{
   const id=Date.now();
-  await saveVideoToDB({id,prompt:"Imported video",created:new Date().toISOString(),local:true,filename:file.name},file);
+  const blob=file.slice(0,file.size,file.type||"video/mp4");
+  await saveVideoToDB({id,prompt:"Imported: "+file.name,created:new Date().toISOString(),local:true,filename:file.name,mimeType:blob.type},blob);
   e.target.value="";
   await renderLibrary();
   toast("Video imported into My library.");
