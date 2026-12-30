@@ -133,16 +133,26 @@ $("#directGenerate").onclick=runDirectWan;
 
 $("#copyT2VPrompt").onclick=async()=>{const p=$("#prompt").value.trim();if(!p)return toast("Write a prompt first.");try{await navigator.clipboard.writeText(p);toast("Prompt copied. Paste it into the text-to-video demo.")}catch(e){toast("Clipboard unavailable. Copy the prompt manually.")}};
 $("#openT2VSpace").onclick=()=>{const p=$("#prompt").value.trim();if(!p){toast("Write a prompt first.");return}window.open("https://huggingface.co/spaces/mastaP/wan22-remix-sfw-t2v","_blank","noopener")};
-$("#importVideo").onchange=async e=>{
- const file=e.target.files&&e.target.files[0];if(!file)return;
- const looksLikeVideo=file.type.startsWith("video/")||/\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name||"");
- if(!looksLikeVideo){toast("Choose an MP4, MOV or other video file.");e.target.value="";return}
+async function importVideoFile(file){
+ const status=$("#importStatus");
+ if(!file){status.textContent="No file selected.";return}
+ const name=file.name||"video";
+ const looksLikeVideo=(file.type||"").startsWith("video/")||/\.(mp4|m4v|mov|webm|mkv)$/i.test(name);
+ if(!looksLikeVideo){status.textContent="That file doesn't look like a video. Choose the MP4 downloaded from Hugging Face.";return}
+ status.textContent="Reading "+name+"…";
  try{
-  const id=Date.now();
-  const blob=file.slice(0,file.size,file.type||"video/mp4");
-  await saveVideoToDB({id,prompt:"Imported: "+file.name,created:new Date().toISOString(),local:true,filename:file.name,mimeType:blob.type},blob);
-  e.target.value="";
+  const buffer=await file.arrayBuffer();
+  if(!buffer.byteLength)throw Error("The selected file is empty.");
+  const blob=new Blob([buffer],{type:(file.type||"video/mp4")});
+  status.textContent="Saving "+(blob.size/1024/1024).toFixed(2)+" MB to this device…";
+  await saveVideoToDB({id:Date.now(),prompt:"Imported: "+name,created:new Date().toISOString(),local:true,filename:name,mimeType:blob.type},blob);
+  const saved=await getVideosFromDB();
+  $("#libraryCount").textContent=saved.length+" ITEMS";
+  status.textContent="Imported successfully. "+name+" is now in My library.";
   await renderLibrary();
-  toast("Video imported into My library.");
- }catch(err){toast("Import failed: "+err.message)}
-};
+ }catch(err){
+  status.textContent="Import failed: "+(err&&err.message?err.message:String(err));
+ }
+}
+$("#importVideo").addEventListener("change",e=>importVideoFile(e.target.files&&e.target.files[0]));
+$("#importVideo").addEventListener("input",e=>{if(e.target.files&&e.target.files[0])importVideoFile(e.target.files[0])});
