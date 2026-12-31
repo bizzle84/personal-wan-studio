@@ -110,7 +110,7 @@ async function runDirectWan(){
    if(!job.event_id)throw Error("Wan did not return a job ID.");
    directStatus("In GPU queue","The request was accepted. Waiting for a shared GPU.");
    let result=null, sawGenerating=false;
-   const statusDeadline=Date.now()+10*60*1000;
+   const statusDeadline=Date.now()+30*60*1000;
    while(!result && Date.now()<statusDeadline){
      const response=await fetch("/api/wan-status?event_id="+encodeURIComponent(job.event_id),{cache:"no-store"});
      if(!response.ok) {
@@ -142,7 +142,7 @@ async function runDirectWan(){
        await new Promise(resolve=>setTimeout(resolve,1500));
      }
    }
-   if(!result)throw Error("Wan did not finish within 10 minutes. The job may still be queued; try again later.");
+   if(!result)throw Error("Wan is still queued or generating after 30 minutes. The shared GPU has not completed this job; avoid submitting duplicate jobs.");
    let videoResponse;
    if(result.file_path)videoResponse=await fetch("/api/wan-file?path="+encodeURIComponent(result.file_path));
    else if(result.video_url)videoResponse=await fetch(result.video_url);
