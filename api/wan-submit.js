@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     const match = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/s.exec(imageData);
     if (!match) return res.status(400).json({error:"Image must be PNG, JPEG or WebP"});
     const bytes = Buffer.from(match[2], "base64");
-    if (!bytes.length || bytes.length > 12 * 1024 * 1024) return res.status(413).json({error:"Image is empty or exceeds 12 MB"});
+    if (!bytes.length || bytes.length > 3 * 1024 * 1024) return res.status(413).json({error:"Image is empty or exceeds 12 MB"});
     const mime = match[1], ext = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
     const form = new FormData();
     form.append("files", new Blob([bytes], {type:mime}), "wan-input."+ext);
