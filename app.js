@@ -131,8 +131,8 @@ async function runDirectWan(){
 }
 $("#directGenerate").onclick=runDirectWan;
 
-$("#copyT2VPrompt").onclick=async()=>{const p=$("#prompt").value.trim();if(!p)return toast("Write a prompt first.");try{await navigator.clipboard.writeText(p);toast("Prompt copied. Paste it into the text-to-video demo.")}catch(e){toast("Clipboard unavailable. Copy the prompt manually.")}};
-$("#openT2VSpace").onclick=()=>{const p=$("#prompt").value.trim();if(!p){toast("Write a prompt first.");return}window.open("https://huggingface.co/spaces/mastaP/wan22-remix-sfw-t2v","_blank","noopener")};
+const copyT2VPrompt=$("#copyT2VPrompt");if(copyT2VPrompt)copyT2VPrompt.onclick=async()=>{const p=$("#prompt").value.trim();if(!p)return toast("Write a prompt first.");try{await navigator.clipboard.writeText(p);toast("Prompt copied. Paste it into the text-to-video demo.")}catch(e){toast("Clipboard unavailable. Copy the prompt manually.")}};
+const openT2VSpace=$("#openT2VSpace");if(openT2VSpace)openT2VSpace.onclick=()=>{const p=$("#prompt").value.trim();if(!p){toast("Write a prompt first.");return}window.open("https://huggingface.co/spaces/mastaP/wan22-remix-sfw-t2v","_blank","noopener")};
 async function importVideoFile(file){
  const status=$("#importStatus");
  if(!file){status.textContent="No file selected.";return}
