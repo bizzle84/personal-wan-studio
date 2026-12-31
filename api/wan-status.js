@@ -15,6 +15,7 @@ export default async function handler(req, res) {
       const {value,done}=await reader.read();
       if(done) break;
       buffer += decoder.decode(value,{stream:true});
+      buffer = buffer.replace(/\r\n/g,"\n");
       const chunks=buffer.split("\n\n");
       buffer=chunks.pop()||"";
       for (const chunk of chunks) {
