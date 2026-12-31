@@ -84,7 +84,7 @@ async function runDirectWan(){
    const job=app.submit("/generate_video",[
      handle_file(file),
      prompt,
-     6,
+     Number($("#wanSteps").value),
      "blurry, low quality, distorted, flicker, deformed anatomy, watermark, text",
      3.5,
      1,
