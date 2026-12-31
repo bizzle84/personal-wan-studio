@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     const uploaded = await up.json();
     const path = Array.isArray(uploaded) ? uploaded[0] : uploaded;
     if (!path) throw new Error("Hugging Face did not return an uploaded image path");
-    const response = await fetch(base+"/gradio_api/call/v2/generate_video", {
+    const response = await fetch(base+"/gradio_api/call/generate_video", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({data:[{path,orig_name:"wan-input."+ext,mime_type:mime,meta:{_type:"gradio.FileData"}},prompt,Number(steps),"blurry, low quality, distorted, flicker, deformed anatomy, watermark, text",3.5,1,1,-1,true]})
     });
