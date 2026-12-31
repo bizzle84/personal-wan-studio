@@ -108,7 +108,7 @@ async function runDirectWan(){
    directStatus("Complete","Video generated and saved to your local library.",100);
    toast("Wan 2.2 video saved to your library.");
  }catch(e){
-   directStatus("Generation failed",e.message);
+   directStatus("Generation failed",e&&e.message?e.message:(typeof e==="string"?e:"Unknown generation error. Check the server response."));
    toast("Wan 2.2: "+e.message);
  }finally{btn.disabled=false;btn.textContent="Generate image video directly ↗"}
 }
