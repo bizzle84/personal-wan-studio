@@ -25,7 +25,7 @@ export default async function handler(req, res) {
         if (event==="complete") {
           const item=Array.isArray(data)?data[0]:data;
           const path=item && (item.url || item.path);
-          return res.status(200).json({status:"completed",video_url:path && (String(path).startsWith("http")?path:base+"/gradio_api/file="+encodeURIComponent(path)),raw:data});
+          return res.status(200).json({status:"completed",file_path:item && item.path || (typeof item==="string"?item:null),video_url:item && item.url || null});
         }
         if (event==="error") return res.status(200).json({status:"failed",error:typeof data==="string"?data:JSON.stringify(data)});
         if (event==="generating" || event==="heartbeat") return res.status(200).json({status:"running"});
