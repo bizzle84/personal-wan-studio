@@ -164,6 +164,25 @@ async function runDirectWan(){
 }
 $("#directGenerate").onclick=runDirectWan;
 
+$("#loadVipeakModels").onclick=async()=>{
+ const button=$("#loadVipeakModels"),status=$("#vipeakStatus"),output=$("#vipeakCatalog");
+ button.disabled=true;button.textContent="Checking public catalogue…";
+ status.textContent="Reading model availability and published pricing only. No generation request is being made.";
+ output.textContent="";
+ try{
+  const response=await fetch("/api/vipeak-models",{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"Catalogue request failed.");
+  output.textContent=JSON.stringify(data.catalogue,null,2);
+  status.textContent="Catalogue retrieved. This was a read-only check; no credits were used. Generation is still disabled.";
+ }catch(error){
+  status.textContent="Could not retrieve Vipeak catalogue: "+(error.message||String(error));
+ }finally{
+  button.disabled=false;button.textContent="Refresh Vipeak models and prices ↗";
+ }
+};
+
+
 const copyT2VPrompt=$("#copyT2VPrompt");if(copyT2VPrompt)copyT2VPrompt.onclick=async()=>{const p=$("#prompt").value.trim();if(!p)return toast("Write a prompt first.");try{await navigator.clipboard.writeText(p);toast("Prompt copied. Paste it into the text-to-video demo.")}catch(e){toast("Clipboard unavailable. Copy the prompt manually.")}};
 const openT2VSpace=$("#openT2VSpace");if(openT2VSpace)openT2VSpace.onclick=()=>{const p=$("#prompt").value.trim();if(!p){toast("Write a prompt first.");return}window.open("https://huggingface.co/spaces/mastaP/wan22-remix-sfw-t2v","_blank","noopener")};
 async function importVideoFile(file){
