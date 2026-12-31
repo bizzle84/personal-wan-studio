@@ -27,7 +27,7 @@ export default async function handler(req, res) {
           const path=item && (item.url || item.path);
           return res.status(200).json({status:"completed",file_path:item && item.path || (typeof item==="string"?item:null),video_url:item && item.url || null});
         }
-        if (event==="error") return res.status(200).json({status:"failed",error:typeof data==="string"?data:JSON.stringify(data)});
+        if (event==="error") return res.status(200).json({status:"failed",error:data==null?"Hugging Face returned an empty error event. The public Space may have rejected the job or lost its GPU replica.":typeof data==="string"?data:JSON.stringify(data)});
         if (event==="generating" || event==="heartbeat") return res.status(200).json({status:"running"});
         if (event==="pending") return res.status(200).json({status:"queued"});
       }
