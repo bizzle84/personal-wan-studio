@@ -156,4 +156,4 @@ async function importVideoFile(file){
 }
 $("#importVideoButton").addEventListener("click",()=>$("#importVideo").click());
 $("#importVideo").addEventListener("change",e=>importVideoFile(e.target.files&&e.target.files[0]));
-$("#importVideo").addEventListener("input",e=>{if(e.target.files&&e.target.files[0])importVideoFile(e.target.files[0])});
+
