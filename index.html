@@ -12,7 +12,7 @@
 <section class="hero"><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Make something<br><span>cinematic.</span></h1><p>Compose prompts, prepare image references and keep your creations on your device.</p><div class="status"><i></i><span id="connectionStatus">Generator not connected</span></div></section>
 <nav class="tabs"><button class="tab active" data-tab="create">Create</button><button class="tab" data-tab="library">My library</button></nav>
 <section id="createPanel" class="panel">
-<div class="sectionhead"><div><small>01 / GENERATION</small><h2>New creation</h2></div><span class="chip">WAN 2.2 READY*</span></div>
+<div class="sectionhead"><div><small>01 / GENERATION</small><h2>New creation</h2></div><span class="chip">EXPERIMENTAL GPU</span></div>
 <div class="field"><label>Generation mode</label><div class="segmented"><button class="mode active" data-mode="text">Text to video</button><button class="mode" data-mode="image">Image to video</button></div></div>
 <div id="uploadWrap" class="field hidden"><label>Starting image</label><label class="upload" for="imageInput"><span class="uploadicon">＋</span><b>Choose an image</b><small>JPG or PNG · stays in this browser</small><img id="imagePreview" alt="Selected image preview" class="hidden"></label><input id="imageInput" type="file" accept="image/*" hidden></div>
 <div class="field"><label for="prompt">Your prompt</label><textarea id="prompt" rows="5" placeholder="Describe the scene, camera movement, lighting and atmosphere..."></textarea><div class="fieldfoot"><span>Be descriptive for better results</span><button id="clearPrompt" class="textbtn">Clear</button></div></div>
@@ -28,7 +28,7 @@
 </div>
 <div class="launchpad direct-engine">
   <div class="launchhead"><div><small>STAGE 3 / DIRECT ENGINE</small><h3>Direct Wan 2.2 image engine</h3></div><span class="chip">GRADIO API</span></div>
-  <p class="hint">Experimental direct image-to-video uses the Hugging Face Gradio JavaScript client. It has not yet been end-to-end tested on your iPhone. Text-to-video opens a separate community Space.</p>
+  <p class="hint">Image-to-video is submitted through this app’s server-side bridge to a shared Hugging Face GPU. Free GPU access is limited and generation is not guaranteed. Text-to-video opens a separate community Space.</p>
   <div class="field"><label>Direct generation mode</label><div class="segmented"><button class="mode active" type="button" disabled>Image to video</button><button class="mode" type="button" id="textModeExternal">Text to video · external</button></div></div>
   <div class="field"><label for="wanSteps">Sampling steps</label><select id="wanSteps"><option value="10">10 · faster test</option><option value="20" selected>20 · balanced</option><option value="30">30 · slower</option></select></div>
   <button id="directGenerate" class="primary launchbtn">Generate image video directly ↗</button>
