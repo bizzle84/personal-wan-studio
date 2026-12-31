@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(),7000);
   try {
-    const upstream = await fetch(base+"/gradio_api/call/v2/generate_video/"+encodeURIComponent(id),{signal:controller.signal,headers:{Accept:"text/event-stream"}});
+    const upstream = await fetch(base+"/gradio_api/call/generate_video/"+encodeURIComponent(id),{signal:controller.signal,headers:{Accept:"text/event-stream"}});
     if (!upstream.ok) throw new Error("Wan status returned HTTP "+upstream.status);
     const reader = upstream.body.getReader();
     const decoder = new TextDecoder();
