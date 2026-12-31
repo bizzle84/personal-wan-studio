@@ -109,18 +109,30 @@ async function runDirectWan(){
    if(!submit.ok)throw Error(job.error||"Could not submit the Wan job.");
    if(!job.event_id)throw Error("Wan did not return a job ID.");
    directStatus("In GPU queue","The request was accepted. Waiting for a shared GPU.");
-   let result=null;
-   for(let i=0;i<180;i++){
-     await new Promise(resolve=>setTimeout(resolve,2500));
-     const response=await fetch("/api/wan-status?event_id="+encodeURIComponent(job.event_id),{cache:"no-store"});
-     const state=await response.json();
-     if(!response.ok)throw Error(state.error||"Could not check the Wan job.");
-     if(state.status==="running")directStatus("Generating","Wan 2.2 is processing the clip. No reliable percentage is provided.");
-     else if(state.status==="queued")directStatus("In GPU queue","Waiting for shared ZeroGPU capacity.");
-     else if(state.status==="failed")throw Error(state.error||"Wan generation failed.");
-     else if(state.status==="completed"){result=state;break}
+   const response=await fetch("/api/wan-status?event_id="+encodeURIComponent(job.event_id),{cache:"no-store"});
+   if(!response.ok) {
+     const problem=await response.json().catch(()=>({}));
+     throw Error(problem.error||"Wan status stream returned HTTP "+response.status);
    }
-   if(!result)throw Error("Timed out waiting for Wan 2.2. The GPU job may still be queued.");
+   if(!response.body)throw Error("This browser could not open the live Wan status stream.");
+   const reader=response.body.getReader(),decoder=new TextDecoder();
+   let buffer="",result=null;
+   while(true){
+     const {value,done}=await reader.read();
+     if(done)break;
+     buffer+=decoder.decode(value,{stream:true}).replace(/\\r\\n/g,"\\n");
+     const events=buffer.split("\\n\\n");buffer=events.pop()||"";
+     for(const chunk of events){
+       const event=(chunk.match(/^event:\\s*(.+)$/m)||[])[1]||"message";
+       const raw=(chunk.match(/^data:\\s*(.+)$/m)||[])[1];
+       if(event==="pending")directStatus("In GPU queue","Waiting for shared ZeroGPU capacity.");
+       if(event==="generating"||event==="heartbeat")directStatus("Generating","Wan 2.2 is processing the clip. No reliable percentage is provided.");
+       if(event==="error"){let info={};try{info=JSON.parse(raw||"{}")}catch{}throw Error(info.error||raw||"Hugging Face generation failed.");}
+       if(event==="complete"){try{result=JSON.parse(raw||"{}")}catch{throw Error("Wan returned an unreadable completion result.");}break;}
+     }
+     if(result)break;
+   }
+   if(!result)throw Error("The Wan status stream ended before returning a completed video. Please retry once.");
    let videoResponse;
    if(result.file_path)videoResponse=await fetch("/api/wan-file?path="+encodeURIComponent(result.file_path));
    else if(result.video_url)videoResponse=await fetch(result.video_url);
