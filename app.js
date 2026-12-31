@@ -109,30 +109,40 @@ async function runDirectWan(){
    if(!submit.ok)throw Error(job.error||"Could not submit the Wan job.");
    if(!job.event_id)throw Error("Wan did not return a job ID.");
    directStatus("In GPU queue","The request was accepted. Waiting for a shared GPU.");
-   const response=await fetch("/api/wan-status?event_id="+encodeURIComponent(job.event_id),{cache:"no-store"});
-   if(!response.ok) {
-     const problem=await response.json().catch(()=>({}));
-     throw Error(problem.error||"Wan status stream returned HTTP "+response.status);
-   }
-   if(!response.body)throw Error("This browser could not open the live Wan status stream.");
-   const reader=response.body.getReader(),decoder=new TextDecoder();
-   let buffer="",result=null;
-   while(true){
-     const {value,done}=await reader.read();
-     if(done)break;
-     buffer+=decoder.decode(value,{stream:true}).replace(/\\r\\n/g,"\\n");
-     const events=buffer.split("\\n\\n");buffer=events.pop()||"";
-     for(const chunk of events){
-       const event=(chunk.match(/^event:\\s*(.+)$/m)||[])[1]||"message";
-       const raw=(chunk.match(/^data:\\s*(.+)$/m)||[])[1];
-       if(event==="pending")directStatus("In GPU queue","Waiting for shared ZeroGPU capacity.");
-       if(event==="generating"||event==="heartbeat")directStatus("Generating","Wan 2.2 is processing the clip. No reliable percentage is provided.");
-       if(event==="error"){let info={};try{info=JSON.parse(raw||"{}")}catch{}throw Error(info.error||raw||"Hugging Face generation failed.");}
-       if(event==="complete"){try{result=JSON.parse(raw||"{}")}catch{throw Error("Wan returned an unreadable completion result.");}break;}
+   let result=null, sawGenerating=false;
+   const statusDeadline=Date.now()+10*60*1000;
+   while(!result && Date.now()<statusDeadline){
+     const response=await fetch("/api/wan-status?event_id="+encodeURIComponent(job.event_id),{cache:"no-store"});
+     if(!response.ok) {
+       const problem=await response.json().catch(()=>({}));
+       throw Error(problem.error||"Wan status stream returned HTTP "+response.status);
+     }
+     if(!response.body)throw Error("This browser could not open the live Wan status stream.");
+     const reader=response.body.getReader(),decoder=new TextDecoder();
+     let buffer="",streamEnded=false;
+     while(true){
+       const {value,done}=await reader.read();
+       if(done){streamEnded=true;break;}
+       buffer+=decoder.decode(value,{stream:true}).replace(/\\r\\n/g,"\\n");
+       const events=buffer.split("\\n\\n");buffer=events.pop()||"";
+       for(const chunk of events){
+         const event=(chunk.match(/^event:\\s*(.+)$/m)||[])[1]||"message";
+         const raw=(chunk.match(/^data:\\s*(.+)$/m)||[])[1];
+         if(event==="pending")directStatus("In GPU queue","Waiting for shared ZeroGPU capacity.");
+         if(event==="generating"||event==="heartbeat"){sawGenerating=true;directStatus("Generating","Wan 2.2 is processing the clip. No reliable percentage is provided.");}
+         if(event==="error"){let info={};try{info=JSON.parse(raw||"{}")}catch{}throw Error(info.error||raw||"Hugging Face generation failed.");}
+         if(event==="complete"){try{result=JSON.parse(raw||"{}")}catch{throw Error("Wan returned an unreadable completion result.");}break;}
+         if(event==="end")streamEnded=true;
+       }
+       if(result)break;
      }
      if(result)break;
+     if(Date.now()<statusDeadline){
+       directStatus(sawGenerating?"Generating":"In GPU queue",sawGenerating?"Wan is still processing. Reconnecting to the job status stream…":"GPU queue is still active. Reconnecting to check the same job…");
+       await new Promise(resolve=>setTimeout(resolve,1500));
+     }
    }
-   if(!result)throw Error("The Wan status stream ended before returning a completed video. Please retry once.");
+   if(!result)throw Error("Wan did not finish within 10 minutes. The job may still be queued; try again later.");
    let videoResponse;
    if(result.file_path)videoResponse=await fetch("/api/wan-file?path="+encodeURIComponent(result.file_path));
    else if(result.video_url)videoResponse=await fetch(result.video_url);
