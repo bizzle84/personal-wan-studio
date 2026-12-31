@@ -72,60 +72,43 @@ async function runDirectWan(){
  if(mode!=="image"){toast("Direct generation currently supports image-to-video only.");return}
  if(!imageData){toast("Choose a starting image first.");return}
  const prompt=$("#prompt").value.trim();if(!prompt){toast("Add a prompt first.");return}
- btn.disabled=true;btn.textContent="Connecting…";
+ btn.disabled=true;btn.textContent="Submitting…";
  $("#directVideo").classList.add("hidden");$("#saveDirectVideo").classList.add("hidden");
- directStatus("Connecting","Opening the public Wan 2.2 Fast Space.");
  try{
-   const {Client,handle_file}=await import("https://cdn.jsdelivr.net/npm/@gradio/client@1.15.0/dist/index.min.js");
-   const blob=await (await fetch(imageData)).blob();
-   const file=new File([blob],"wan-studio-input.png",{type:blob.type||"image/png"});
-   const app=await Client.connect("zerogpu-aoti/wan2-2-fp8da-aoti-faster",{events:["data","status"]});
-   directStatus("Submitting","Uploading the image and submitting the Wan 2.2 job.");
-   const job=app.submit("/generate_video",[
-     handle_file(file),
-     prompt,
-     Number($("#wanSteps").value),
-     "blurry, low quality, distorted, flicker, deformed anatomy, watermark, text",
-     3.5,
-     1,
-     1,
-     -1,
-     true
-   ]);
-   let resultData=null, seenGenerating=false;
-   for await (const msg of job){
-     if(msg.type==="status"){
-       const stage=msg.stage||msg.status||"pending";
-       if(stage==="pending"){
-         const pos=Number.isFinite(msg.position)?"Queue position "+(msg.position+1):"Waiting for a shared GPU";
-         directStatus("In GPU queue",pos);
-       }else if(stage==="generating"){
-         seenGenerating=true;
-         directStatus("Generating","Wan 2.2 is processing the clip. The service does not provide a reliable percentage.");
-       }else if(stage==="error"){
-         throw Error(msg.message||"The remote Space reported an error.");
-       }
-     }
-     if(msg.type==="data")resultData=msg.data;
+   directStatus("Uploading image","Sending the image securely through the app server.");
+   const submit=await fetch("/api/wan-submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageData,prompt,steps:Number($("#wanSteps").value)})});
+   const job=await submit.json();
+   if(!submit.ok)throw Error(job.error||"Could not submit the Wan job.");
+   if(!job.event_id)throw Error("Wan did not return a job ID.");
+   directStatus("In GPU queue","The request was accepted. Waiting for a shared GPU.");
+   let result=null;
+   for(let i=0;i<180;i++){
+     await new Promise(resolve=>setTimeout(resolve,2500));
+     const response=await fetch("/api/wan-status?event_id="+encodeURIComponent(job.event_id),{cache:"no-store"});
+     const state=await response.json();
+     if(!response.ok)throw Error(state.error||"Could not check the Wan job.");
+     if(state.status==="running")directStatus("Generating","Wan 2.2 is processing the clip. No reliable percentage is provided.");
+     else if(state.status==="queued")directStatus("In GPU queue","Waiting for shared ZeroGPU capacity.");
+     else if(state.status==="failed")throw Error(state.error||"Wan generation failed.");
+     else if(state.status==="completed"){result=state;break}
    }
-   if(!resultData)throw Error("The Space ended without returning a video result.");
-   let fileResult=Array.isArray(resultData)?resultData[0]:resultData;
-   if(fileResult&&fileResult.video)fileResult=fileResult.video;
-   let videoUrl=typeof fileResult==="string"?fileResult:(fileResult&&fileResult.url);
-   if(!videoUrl&&fileResult&&fileResult.path)videoUrl="https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space/file="+encodeURIComponent(fileResult.path);
-   if(!videoUrl)throw Error("The returned video file could not be identified.");
-   directStatus("Downloading video","Generation finished. Retrieving the MP4 into this browser.");
-   const vr=await fetch(videoUrl);if(!vr.ok)throw Error("The generated file could not be downloaded (HTTP "+vr.status+").");
-   lastDirectBlob=await vr.blob();
+   if(!result)throw Error("Timed out waiting for Wan 2.2. The GPU job may still be queued.");
+   let videoResponse;
+   if(result.file_path)videoResponse=await fetch("/api/wan-file?path="+encodeURIComponent(result.file_path));
+   else if(result.video_url)videoResponse=await fetch(result.video_url);
+   else throw Error("Wan finished but did not return a video file.");
+   if(!videoResponse.ok)throw Error("Could not download the generated video (HTTP "+videoResponse.status+").");
+   lastDirectBlob=await videoResponse.blob();
+   if(!lastDirectBlob.size)throw Error("The generated video file was empty.");
    const localUrl=URL.createObjectURL(lastDirectBlob);
    $("#directVideo").src=localUrl;$("#directVideo").classList.remove("hidden");$("#saveDirectVideo").classList.remove("hidden");
-   $("#saveDirectVideo").onclick=()=>{const a=document.createElement("a");a.href=localUrl;a.download="wan-studio-"+Date.now()+".mp4";a.click()};
+   $("#saveDirectVideo").onclick=()=>{const link=document.createElement("a");link.href=localUrl;link.download="wan-studio-"+Date.now()+".mp4";link.click()};
    await saveVideoToDB({id:Date.now(),prompt,created:new Date().toISOString(),local:true},lastDirectBlob);
    $("#libraryCount").textContent=(await getVideosFromDB()).length+" ITEMS";
-   directStatus("Complete","Video saved to this browser's local library. Export important clips to Files or Photos as backup.",100);
+   directStatus("Complete","Video generated and saved to your local library.",100);
    toast("Wan 2.2 video saved to your library.");
  }catch(e){
-   directStatus("Generation failed",e.message+" Public Space queues, quota and replica routing can affect reliability.");
+   directStatus("Generation failed",e.message);
    toast("Wan 2.2: "+e.message);
  }finally{btn.disabled=false;btn.textContent="Generate image video directly ↗"}
 }
