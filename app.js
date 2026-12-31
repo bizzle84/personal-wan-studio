@@ -109,7 +109,7 @@ async function runDirectWan(){
    toast("Wan 2.2 video saved to your library.");
  }catch(e){
    directStatus("Generation failed",e&&e.message?e.message:(typeof e==="string"?e:"Unknown generation error. Check the server response."));
-   toast("Wan 2.2: "+e.message);
+   toast("Wan 2.2: "+(e&&e.message?e.message:String(e)));
  }finally{btn.disabled=false;btn.textContent="Generate image video directly ↗"}
 }
 $("#directGenerate").onclick=runDirectWan;
