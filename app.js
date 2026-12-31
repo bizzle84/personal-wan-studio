@@ -8,7 +8,35 @@ $("#saveSettings").onclick=()=>{localStorage.setItem("pws_settings",JSON.stringi
 $("#testConnection").onclick=async()=>{const ep=$("#endpoint").value.trim().replace(/\/$/,"");if(!ep)return $("#settingsMessage").textContent="Enter an API URL first.";try{let r=await fetch(ep+"/health",{headers:$("#apiKey").value?{"Authorization":"Bearer "+$("#apiKey").value}:{}});$("#settingsMessage").textContent=r.ok?"Connection successful.":"Server replied "+r.status+". Check its API adapter."; }catch(e){$("#settingsMessage").textContent="Could not reach endpoint. Check URL, server and CORS settings."}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));$("#createPanel").classList.toggle("hidden",b.dataset.tab!=="create");$("#libraryPanel").classList.toggle("hidden",b.dataset.tab!=="library");if(b.dataset.tab==="library")renderLibrary()});
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));$("#uploadWrap").classList.toggle("hidden",mode!=="image")});
-$("#imageInput").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>12*1024*1024){toast("Please choose an image under 12 MB.");return}const rd=new FileReader();rd.onload=()=>{imageData=rd.result;$("#imagePreview").src=imageData;$("#imagePreview").classList.remove("hidden")};rd.readAsDataURL(f)};
+async function optimizeWanImage(file){
+ const source=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("This image format could not be opened. Try a JPG or PNG."));img.src=source});
+  let scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+  for(let attempt=0;attempt<5;attempt++){
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   const quality=[0.82,0.76,0.68,0.6,0.52][attempt];
+   const data=canvas.toDataURL("image/jpeg",quality);
+   if(data.length*0.75<3*1024*1024)return data;
+   scale*=0.82;
+  }
+  throw new Error("Could not reduce this image enough for the free server limit. Choose a smaller image.");
+ }finally{URL.revokeObjectURL(source)}
+}
+$("#imageInput").onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!f.type.startsWith("image/")){toast("Choose an image file.");return}
+ try{
+  toast("Preparing image for Wan 2.2…");
+  imageData=await optimizeWanImage(f);
+  $("#imagePreview").src=imageData;$("#imagePreview").classList.remove("hidden");
+  toast("Image ready for generation.");
+ }catch(err){imageData=null;$("#imagePreview").classList.add("hidden");toast(err.message||String(err))}
+};
 $("#clearPrompt").onclick=()=>$("#prompt").value="";
 $("#generateBtn").onclick=async()=>{const cfg=JSON.parse(localStorage.getItem("pws_settings")||"{}");if(!cfg.endpoint){$("#settingsModal").classList.remove("hidden");toast("Connect a generator endpoint first.");return}const prompt=$("#prompt").value.trim();if(!prompt)return toast("Add a prompt first.");if(mode==="image"&&!imageData)return toast("Choose a starting image first.");const btn=$("#generateBtn");btn.disabled=true;btn.textContent="Submitting…";try{const headers={"Content-Type":"application/json"};if(cfg.apiKey)headers.Authorization="Bearer "+cfg.apiKey;const res=await fetch(cfg.endpoint+"/api/generate",{method:"POST",headers,body:JSON.stringify({mode,prompt,aspect_ratio:$("#ratio").value,duration:Number($("#duration").value),quality:$("#quality").value,image_data_url:mode==="image"?imageData:null})});if(!res.ok)throw Error("Generator returned "+res.status);const data=await res.json();if(!data.job_id)throw Error("Missing job_id in response");await poll(cfg,data.job_id,btn)}catch(e){toast("Generation couldn't start: "+e.message);btn.disabled=false;btn.textContent="Try generation again ↗"}};
 async function poll(cfg,id,btn){const headers=cfg.apiKey?{Authorization:"Bearer "+cfg.apiKey}:{};for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,3000));const r=await fetch(cfg.endpoint+"/api/jobs/"+encodeURIComponent(id),{headers});if(!r.ok)throw Error("Job check returned "+r.status);const j=await r.json();btn.textContent=j.status==="running"?"Generating · "+(Number.isFinite(j.progress)?j.progress+"%":"working…"):"Queued…";if(j.status==="completed"&&j.video_url){const item={id:Date.now(),url:j.video_url,prompt:$("#prompt").value,created:new Date().toISOString()};const lib=JSON.parse(localStorage.getItem("pws_library")||"[]");lib.unshift(item);localStorage.setItem("pws_library",JSON.stringify(lib));toast("Video generated. Open My library to view it.");btn.disabled=false;btn.textContent="Generate another video ↗";return}if(j.status==="failed")throw Error(j.error||"Generation failed")}throw Error("Timed out waiting for the generator. Check its job status.") }
