@@ -45,6 +45,13 @@
   <button id="launchSpaceDirectory" class="textbtn launchdirectory">Find text-to-video Spaces ↗</button>
   <p class="hint">For now, use the selected prompt in the external demo. Text-to-video options can pause or require provider credits; we will only mark an integration as connected after it is tested.</p>
 </div>
+<div class="launchpad vipeak-panel">
+  <div class="launchhead"><div><small>STAGE 4 / ZERO-COST CHECK</small><h3>Vipeak image + video models</h3></div><span class="chip">CATALOGUE ONLY</span></div>
+  <p class="hint">Check current model availability and published pricing without submitting a generation job. This lookup does not require your API token and does not spend credits.</p>
+  <button id="loadVipeakModels" class="secondary launchbtn">Check Vipeak models and prices ↗</button>
+  <p id="vipeakStatus" class="hint" role="status">Not checked yet. Generation remains disabled.</p>
+  <pre id="vipeakCatalog" class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto"></pre>
+</div>
 <p class="disclaimer">*Wan 2.2 is not running on your iPhone. Connect a compatible remote GPU service in Settings. This app never displays fake progress or claims a video was generated when it wasn't.</p>
 </section>
 <section id="libraryPanel" class="panel hidden"><div class="sectionhead"><div><small>02 / YOUR FILES</small><h2>My library</h2></div><span class="chip" id="libraryCount">0 ITEMS</span></div><div class="library-import"><button id="importVideoButton" class="primary import-label" type="button">＋ Import video from Files</button><input id="importVideo" type="file" accept="video/*,.mp4,.m4v,.mov" aria-label="Choose a video file" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none"><p class="hint">Choose the MP4 saved in Files on your iPhone.</p><p id="importStatus" class="hint" role="status">Waiting for a video file.</p></div><div id="libraryList" class="empty"><div class="emptyicon">▧</div><b>Your library is waiting</b><p>Videos and images you save here will appear on this device.</p></div></section>
